@@ -23,10 +23,17 @@ import com.github.jk1.license.ModuleData
 import com.github.jk1.license.PomData
 import com.github.jk1.license.ProjectData
 import com.github.jk1.license.util.Files
+import org.gradle.api.tasks.Input
 
 class InventoryMarkdownReportRenderer extends InventoryReportRenderer {
     private Boolean includeTimestamp
     private Boolean includeCounter
+
+    @Input
+    Boolean getIncludeTimestamp() { includeTimestamp }
+
+    @Input
+    Boolean getIncludeCounter() { includeCounter }
 
     InventoryMarkdownReportRenderer(String fileName = 'licenses.md', String name = null, File overridesFile = null,
                                     Boolean includeTimestamp = true, Boolean includeCounter = true) {
