@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.6 (2026-12-01)
+
+## What's Changed
+* chore(master): release 3.1.6-SNAPSHOT by @github-actions[bot] in https://github.com/jk1/Gradle-License-Report/pull/431
+* fix: avoid ConcurrentModificationException when a jar packages several license files by @costajohnt in https://github.com/jk1/Gradle-License-Report/pull/434
+* build(deps): bump gradle-wrapper from 8.14.6 to 8.14.8 by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/439
+* build(deps): bump com.diffplug.spotless from 8.10.4 to 8.12.0 by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/438
+* build(deps): bump org.junit:junit-bom from 5.14.4 to 5.14.5 by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/437
+* build(deps): bump actions/setup-java from 6.1.0 to 6.3.0 in the actions-deps group by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/436
+
+## New Contributors
+* @costajohnt made their first contribution in https://github.com/jk1/Gradle-License-Report/pull/434
+
+**Full Changelog**: https://github.com/jk1/Gradle-License-Report/compare/v3.1.5...v3.1.6
+
 ## 3.1.5 (2026-11-01)
 
 ## What's Changed
