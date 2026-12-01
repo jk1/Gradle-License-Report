@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.7 (2026-12-01)
+
+## What's Changed
+* chore(master): release 3.1.7-SNAPSHOT by @github-actions[bot] in https://github.com/jk1/Gradle-License-Report/pull/440
+
+
+**Full Changelog**: https://github.com/jk1/Gradle-License-Report/compare/v3.1.6...v3.1.7
+
 ## 3.1.6 (2026-12-01)
 
 ## What's Changed
