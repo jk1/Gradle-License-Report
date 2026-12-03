@@ -15,10 +15,8 @@
  */
 package com.github.jk1.license.reader
 
-import com.github.jk1.license.LicenseReportExtension
+import com.github.jk1.license.LicenseReportSettings
 import com.github.jk1.license.ManifestData
-import org.gradle.api.artifacts.ResolvedArtifact
-import org.gradle.testfixtures.ProjectBuilder
 import spock.lang.Specification
 import spock.lang.TempDir
 
@@ -305,8 +303,7 @@ Bundle-License: Apache License, Version 2.0; see: http://www.apache.or
 
     def "links every packaged license file when the jar declares several licenses"() {
         given:
-        LicenseReportExtension config = new LicenseReportExtension(ProjectBuilder.builder().withProjectDir(new File(tempDir, "project")).build())
-        config.outputDir = new File(tempDir, "out").absolutePath
+        LicenseReportSettings config = new LicenseReportSettings(absoluteOutputDir: new File(tempDir, "out").absolutePath)
         File jar = new File(tempDir, "multi.jar")
         Manifest manifest = new Manifest()
         manifest.mainAttributes.putValue("Manifest-Version", "1.0")
@@ -320,7 +317,7 @@ Bundle-License: Apache License, Version 2.0; see: http://www.apache.or
         }
 
         when:
-        ManifestData data = new ManifestReader(config).readManifestData(artifactWith(jar))
+        ManifestData data = new ManifestReader(config).readManifestData(jar)
 
         then:
         data.hasPackagedLicense
@@ -335,9 +332,7 @@ Bundle-License: Apache License, Version 2.0; see: http://www.apache.or
         return mf
     }
 
-    private ResolvedArtifact artifactWith(File file) {
-        ResolvedArtifact artifact = Mock()
-        artifact.getFile() >> file
-        return artifact
+    private File artifactWith(File file) {
+        return file
     }
 }

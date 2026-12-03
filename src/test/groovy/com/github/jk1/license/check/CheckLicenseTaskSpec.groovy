@@ -680,7 +680,7 @@ class CheckLicenseTaskSpec extends Specification {
         buildResult.task(":checkLicense").outcome == TaskOutcome.UP_TO_DATE
     }
 
-    def "using it with configuration cache should not cause the build to fail"() {
+    def "it is compatible with the configuration cache"() {
         given:
         buildFile << """
             plugins {
@@ -692,11 +692,30 @@ class CheckLicenseTaskSpec extends Specification {
             }
         """
         when:
-        BuildResult buildResult = result("--configuration-cache", "checkLicense")
+        // withDebug(true) runs TestKit in-process, which cannot store the configuration cache
+        BuildResult buildResult = GradleRunner.create()
+                .withPluginClasspath()
+                .withProjectDir(testProjectDir)
+                .withArguments("--configuration-cache", "--configuration-cache-problems=fail", "checkLicense")
+                .forwardOutput()
+                .build()
 
         then:
         buildResult.task(":checkLicense").outcome == TaskOutcome.SUCCESS
-        buildResult.output.contains("3 problems were found storing the configuration cache")
+        buildResult.output.contains("Configuration cache entry stored")
+        !buildResult.output.contains("problems were found storing the configuration cache")
+
+        when:
+        buildResult = GradleRunner.create()
+                .withPluginClasspath()
+                .withProjectDir(testProjectDir)
+                .withArguments("--configuration-cache", "--configuration-cache-problems=fail", "checkLicense")
+                .forwardOutput()
+                .build()
+
+        then:
+        buildResult.output.contains("Reusing configuration cache")
+        buildResult.task(":checkLicense").outcome == TaskOutcome.UP_TO_DATE
     }
 
     def "loading allowed licenses from remote URI TextResource should be possible"() {

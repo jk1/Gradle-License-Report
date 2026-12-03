@@ -38,7 +38,7 @@ Then run `./gradlew generateLicenseReport` to generate your report in `build/rep
 | **1.x** | EOL @ `version "1.19"` | 3.x → 6.x [*](#gradle-678) | 8+ [*][1]               |
 
 Notes:
-- [Gradle configuration cache][2] is not currently supported correctly.
+- [Gradle configuration cache][2] is supported from 4.0.0. Custom renderers, filters and importers must not hold a `Project` (they are stored in the configuration cache). `data.project.name`, `data.project.version` and `data.extension.absoluteOutputDir` keep working. `data.project.projectDir`, `data.project.file(...)` and `data.extension.projects` do not: use `ProjectInfo` / `LicenseReportSettings` instead.
 - [Gradle build cache][3] has limited support during report tasks only; with some known issues - so use with care (or run Gradle with `--no-build-cache --rerun-tasks` to override)
 
 [1]: https://docs.gradle.org/current/userguide/compatibility.html#java_runtime
@@ -46,14 +46,13 @@ Notes:
 [3]: https://docs.gradle.org/current/userguide/build_cache.html
 
 ### Gradle 9
-Please note, for multi-project setups it is necessary to specify `--no-parallel` for the moment, to avoid errors like:
+Up to version 3.1.5, multi-project setups need `--no-parallel`, to avoid errors like:
 > Resolution of the configuration ':<something>:runtimeClasspath' was attempted without an exclusive lock. This is unsafe and not allowed
 
-Depending on your usage, you may also be able to support parallel execution using [more complex workarounds noted here](https://github.com/jk1/Gradle-License-Report/issues/337#issuecomment-3241442179). 
-
+From 4.0.0 the plugin resolves the dependencies of every covered project in that project itself (a `collectLicenseReportDependencies*` task), so parallel execution is supported.
 
 ### Gradle 6/7/8
-Due to similar reasons as [Gradle 9](#gradle-9) you may get warnings (but not outright failures) such as:
+Due to similar reasons as [Gradle 9](#gradle-9), up to version 3.1.5 you may get warnings (but not outright failures) such as:
 > Resolution of the configuration :<something>:runtimeClasspath was attempted from a context different than the project context.
 
 or 
@@ -431,6 +430,22 @@ licenseReport {
 ```
 
 The same technique can be used to create a filter or a renderer to support custom report formats.
+
+Custom renderers, filters and importers must not hold a `Project` if you use the configuration cache.
+At execution they see `ProjectInfo` on `data.project` (name, path, group, version, description) and
+`LicenseReportSettings` on `data.extension` (including `absoluteOutputDir`).
+
+### Breaking changes in 4.0.0
+
+These are required so that report tasks can be stored in the configuration cache (`Project` is not serializable
+and cannot be used at execution time):
+
+- `ProjectData.project` is a `ProjectInfo`, not a `Project`. `ProjectData.getExtension()` returns `LicenseReportSettings`.
+- `ReportTask.config` and `CheckLicenseTask.config` are gone. Wire inputs through the task properties instead.
+- `CheckLicenseTask` file accessors are now `RegularFileProperty` (the allowed-licenses file stays in `outputDir`).
+- `checkLicensePreparation` is a no-op. `generateLicenseReport` always writes `project-licenses-for-check-license-task.json`.
+- `LicenseReportExtension.isExcluded(ResolvedDependency)` moved to `LicenseReportSettings.isExcluded(group, name, hasArtifacts)`.
+- `GradleProject`, `CachingPomResolver` and `ConfigurationReader` are removed.
 
 ## Check Dependency Licenses
 

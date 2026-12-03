@@ -18,7 +18,6 @@ package com.github.jk1.license
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
-import spock.lang.PendingFeature
 import spock.lang.Specification
 import spock.lang.TempDir
 
@@ -155,7 +154,6 @@ class ReportTaskCachingSpec extends Specification {
         result.task(':generateLicenseReport').outcome == TaskOutcome.SUCCESS
     }
 
-    @PendingFeature(reason = "task output caching not working correctly when filteres are changed")
     def "should cache task outputs for filter"() {
         when:
         addFilterToBuildFile("foo")
@@ -187,7 +185,6 @@ class ReportTaskCachingSpec extends Specification {
 
     }
 
-    @PendingFeature(reason = "test fails with testkit on gradle 7+")
     def "should cache task outputs for renderer"() {
         when:
         addRendererToBuildFile("foo")
