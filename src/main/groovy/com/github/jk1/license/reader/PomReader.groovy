@@ -91,16 +91,19 @@ class PomReader {
                 return slurpPomItself(toSlurp)
             case "zip":
             case "jar":
+                if (toSlurp.isDirectory()) {
+                    LOGGER.debug("Processing pom from unpacked archive directory: $toSlurp")
+                    return slurpBestMatchPomFromDirectory(toSlurp, artifact)
+                }
                 LOGGER.debug("Processing pom from archive: $toSlurp")
-                return slurpBestMatchPomFromZip(artifact)
+                return slurpBestMatchPomFromZip(toSlurp, artifact)
         }
 
         LOGGER.debug("No idea how to process a pom from: $toSlurp")
         return null
     }
 
-    private GPathResult slurpBestMatchPomFromZip(ResolvedArtifact artifact) {
-        File archiveToSearch = artifact.file
+    private GPathResult slurpBestMatchPomFromZip(File archiveToSearch, ResolvedArtifact artifact) {
         try (ZipFile archive = new ZipFile(archiveToSearch, ZipFile.OPEN_READ)) {
             List<ZipEntry> pomEntries = archive.entries().toList().<ZipEntry> findAll { ZipEntry entry ->
                 entry.name.endsWith("pom.xml") || entry.name.endsWith(".pom")
@@ -130,6 +133,42 @@ class PomReader {
                 LOGGER.warn("Error reading $pomEntries.name in $archiveToSearch", e)
                 return null
             }
+        }
+
+        return null
+    }
+
+    private GPathResult slurpBestMatchPomFromDirectory(File directoryToSearch, ResolvedArtifact artifact) {
+        List<File> pomFiles = []
+        directoryToSearch.eachFileRecurse { File file ->
+            if (file.isFile() && (file.name.endsWith("pom.xml") || file.name.endsWith(".pom"))) {
+                pomFiles.add(file)
+            }
+        }
+        LOGGER.debug("Searching for POM file in $directoryToSearch -- found ${pomFiles.size()}")
+        if (pomFiles.isEmpty()) return null
+        try {
+            if (1 == pomFiles.size()) {
+                LOGGER.debug("Only one POM file was found in $directoryToSearch")
+                return createParser().parse(pomFiles.first())
+            }
+
+            for (final File pomFile : pomFiles) {
+                final GPathResult pom = createParser().parse(pomFile)
+
+                if (areArtifactAndPomGroupAndArtifactIdEqual(artifact, pom)) {
+                    LOGGER.debug("POM file in $directoryToSearch matched the artifact.")
+                    return pom
+                } else {
+                    LOGGER.debug("POM file in $directoryToSearch does not match the artifact, trying another one.")
+                }
+            }
+        } catch (SAXException e) {
+            LOGGER.warn("Error parsing a POM in $directoryToSearch", e)
+            return null
+        } catch (IOException e) {
+            LOGGER.warn("Error reading a POM in $directoryToSearch", e)
+            return null
         }
 
         return null
