@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.7 (2027-01-01)
+
+## What's Changed
+* chore(master): release 3.1.7-SNAPSHOT by @github-actions[bot] in https://github.com/jk1/Gradle-License-Report/pull/440
+* build(deps): bump gradle-wrapper from 8.14.8 to 8.14.9 by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/446
+* build(deps): bump com.gradle.develocity from 4.6.1 to 4.6.2 by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/445
+* build(deps): bump the actions-deps group with 2 updates by @dependabot[bot] in https://github.com/jk1/Gradle-License-Report/pull/444
+
+
+**Full Changelog**: https://github.com/jk1/Gradle-License-Report/compare/v3.1.6...v3.1.7
+
 ## 3.1.6 (2026-12-01)
 
 ## What's Changed
